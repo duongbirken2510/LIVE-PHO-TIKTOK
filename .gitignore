@@ -1,4 +1,5 @@
 # Local runtime and tunnel state
+data/
 *.log
 *.pid
 LIVE_URL.txt

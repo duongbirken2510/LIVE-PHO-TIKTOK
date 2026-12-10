@@ -1,5 +1,5 @@
 # 🍜 Phở Cô Ba 3D — Quán Phở Đêm Tương Tác TikTok LIVE (`games/curry-shop-3d`)
-## Real-Time 3D Vietnamese Night Pho Restaurant for TikTok LIVE (Port 4011 / Bridge 4012)
+## Real-Time 3D Vietnamese Night Pho Restaurant for TikTok LIVE (Port 4011)
 
 <div align="center">
   <img src="../../docs/media/live_pho_brand_banner.png" alt="Phở Cô Ba 3D — LIVE-PHO-TIKTOK" width="100%" />
@@ -39,7 +39,7 @@ Thư mục `games/curry-shop-3d` chứa mã nguồn lõi của **Phở Cô Ba 3D
 `games/curry-shop-3d` powers **Phở Cô Ba 3D (`Live-Pho v2.0`)**, a vertical `1080 × 1920` Three.js r170 WebGL interactive game for TikTok LIVE:
 - **Admin Dashboard:** `http://localhost:4011`
 - **TikTok LIVE Studio Stage URL (`1080 × 1920`):** `http://lvh.me:4011/?view=stage`
-- **Direct TikTok LIVE Connection + TikFinity Bridge:** Connect directly by TikTok `@username` on port `4011` or via TikFinity WebSocket (`ws://127.0.0.1:21213/`) bridged through port `4012`.
+- **Direct TikTok LIVE Connection:** Connect 100% standalone by TikTok `@username` on port `4011` with zero third-party bridge software required.
 - **3-Tier Vietnamese AI Voice & Procedural Web Audio:** Supports local `VieNeu-TTS`, `Microsoft Edge Neural (Hoài My / Nam Minh)`, and `Google Vietnamese TTS` with a 16-bar `90 BPM` procedural music synthesizer, 7 kitchen sound effects, and automatic voice ducking.
 
 ### Running Unit Tests

@@ -170,10 +170,9 @@ test('3. Đồng bộ thời gian thực Admin -> Stage qua /api/audio và SSE',
   s.on('error', rej);
  });
  const port = await freePort();
- const bridgePort = await freePort();
  const proc = spawn(process.execPath, ['server.mjs'], {
   cwd: new URL('.', import.meta.url),
-  env: {...process.env, PORT: String(port), BRIDGE_PORT: String(bridgePort), VIENEU_DIR: 'Z:\\nonexistent'},
+  env: {...process.env, PORT: String(port), VIENEU_DIR: 'Z:\\nonexistent'},
   stdio: 'ignore'
  });
 

@@ -5,15 +5,19 @@
  *  2) dist/Pho-Co-Ba-3D-Setup-v2.0.exe        --> 1 FILE CÀI ĐẶT .EXE DUY NHẤT (nhúng sẵn Node.js + node_modules + tạo icon Desktop)
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+const APP_VERSION = '2.1.0';
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DIST_ROOT = path.join(ROOT_DIR, 'dist');
 const STAGE_DIR = path.join(DIST_ROOT, 'Pho-Co-Ba-3D-Package');
-const SETUP_EXE_PATH = path.join(DIST_ROOT, 'Pho-Co-Ba-3D-Setup-v2.0.exe');
+const PATCH_STAGE_DIR = path.join(DIST_ROOT, '_patch_stage');
+const SETUP_EXE_PATH = path.join(DIST_ROOT, `Pho-Co-Ba-3D-Setup-v${APP_VERSION}.exe`);
+const PATCH_ZIP_PATH = path.join(DIST_ROOT, `phocoba-patch-v${APP_VERSION}.zip`);
 
 function findCscExe() {
   const candidates = [
@@ -138,7 +142,6 @@ class PhoCoBaLauncher
                     WindowStyle = ProcessWindowStyle.Hidden
                 };
                 psi.EnvironmentVariables["PORT"] = "4011";
-                psi.EnvironmentVariables["BRIDGE_PORT"] = "4012";
                 Process.Start(psi);
             }
             catch (Exception ex)
@@ -255,7 +258,7 @@ public class SetupForm : Form
 
     public SetupForm()
     {
-        this.Text = "Cài Đặt Phở Cô Ba 3D (LIVE-PHO-TIKTOK v2.0) - Duong Birken";
+        this.Text = "Cài Đặt Phở Cô Ba 3D (LIVE-PHO-TIKTOK v${APP_VERSION}) - Duong Birken";
         this.Size = new Size(575, 405);
         this.FormBorderStyle = FormBorderStyle.FixedDialog;
         this.MaximizeBox = false;
@@ -265,7 +268,7 @@ public class SetupForm : Form
         this.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
 
         lblTitle = new Label();
-        lblTitle.Text = "🍜 PHỞ CÔ BA 3D — LIVE-PHO-TIKTOK v2.0";
+        lblTitle.Text = "🍜 PHỞ CÔ BA 3D — LIVE-PHO-TIKTOK v${APP_VERSION}";
         lblTitle.Font = new Font("Segoe UI", 15.5f, FontStyle.Bold);
         lblTitle.ForeColor = Color.FromArgb(251, 191, 36);
         lblTitle.Location = new Point(28, 20);
@@ -545,7 +548,7 @@ public class SetupForm : Form
             this.BeginInvoke(new Action(() =>
             {
                 MessageBox.Show(
-                    "🎉 Đã cài đặt thành công Phở Cô Ba 3D (LIVE-PHO-TIKTOK v2.0)!\\n\\n" +
+                    "🎉 Đã cài đặt thành công Phở Cô Ba 3D (LIVE-PHO-TIKTOK v${APP_VERSION})!\\n\\n" +
                     "👉 Biểu tượng 'Phở Cô Ba 3D - TikTok LIVE' đã được tạo ngoài màn hình Desktop.\\n" +
                     "👉 Link gắn vào TikTok LIVE Studio (1080x1920): http://lvh.me:4011/?view=stage",
                     "Cài Đặt Hoàn Tất",
@@ -591,9 +594,44 @@ public class SetupForm : Form
   fs.unlinkSync(tempCs);
 }
 
+function buildHotPatchZip(rootLauncherExe) {
+  if (fs.existsSync(PATCH_STAGE_DIR)) {
+    fs.rmSync(PATCH_STAGE_DIR, { recursive: true, force: true });
+  }
+  fs.mkdirSync(PATCH_STAGE_DIR, { recursive: true });
+
+  fs.copyFileSync(rootLauncherExe, path.join(PATCH_STAGE_DIR, 'Pho-Co-Ba-3D.exe'));
+
+  copyDirectorySync(
+    path.join(ROOT_DIR, 'games', 'curry-shop-3d'),
+    path.join(PATCH_STAGE_DIR, 'games', 'curry-shop-3d'),
+    new Set(['node_modules', 'data', 'server.log', 'server-error.log'])
+  );
+
+  for (const file of ['BAT-LIVE.bat', 'TAT-LIVE.bat', 'CHAY_QUAN_PHO_3D.bat', 'DUNG_QUAN_PHO_3D.bat', 'README.md']) {
+    const src = path.join(ROOT_DIR, file);
+    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(PATCH_STAGE_DIR, file));
+  }
+  if (fs.existsSync(path.join(ROOT_DIR, 'docs', 'USER_GUIDE.md'))) {
+    fs.mkdirSync(path.join(PATCH_STAGE_DIR, 'docs'), { recursive: true });
+    fs.copyFileSync(path.join(ROOT_DIR, 'docs', 'USER_GUIDE.md'), path.join(PATCH_STAGE_DIR, 'docs', 'USER_GUIDE.md'));
+  }
+
+  if (fs.existsSync(PATCH_ZIP_PATH)) fs.unlinkSync(PATCH_ZIP_PATH);
+  execSync(
+    `powershell -NoProfile -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('${PATCH_STAGE_DIR.replace(/'/g, "''")}', '${PATCH_ZIP_PATH.replace(/'/g, "''")}', [System.IO.Compression.CompressionLevel]::Optimal, $false)"`,
+    { stdio: 'inherit' }
+  );
+  fs.rmSync(PATCH_STAGE_DIR, { recursive: true, force: true });
+
+  const patchBuf = fs.readFileSync(PATCH_ZIP_PATH);
+  const patchSha256 = crypto.createHash('sha256').update(patchBuf).digest('hex');
+  return { patchSha256, patchSizeBytes: patchBuf.length };
+}
+
 function main() {
   console.log('======================================================================');
-  console.log('  🍜 ĐANG ĐÓNG GÓI BỘ CÀI ĐẶT .EXE 1-CLICK: PHỞ CÔ BA 3D (v2.0)');
+  console.log(`  🍜 ĐANG ĐÓNG GÓI BỘ CÀI ĐẶT .EXE 1-CLICK + HOT-PATCH OTA: PHỞ CÔ BA 3D (v${APP_VERSION})`);
   console.log('======================================================================');
 
   fs.mkdirSync(DIST_ROOT, { recursive: true });
@@ -610,12 +648,12 @@ function main() {
   compileAppLauncherExe(cscPath, rootLauncherExe);
   fs.copyFileSync(rootLauncherExe, path.join(STAGE_DIR, 'Pho-Co-Ba-3D.exe'));
 
-  // 2. Sao chép games/curry-shop-3d (kèm cả node_modules để người dùng không cần cài npm)
-  console.log('  [+] Đang đóng gói games/curry-shop-3d (kèm node_modules) ...');
+  // 2. Sao chép games/curry-shop-3d (kèm cả node_modules, KHÔNG đóng gói data/)
+  console.log('  [+] Đang đóng gói games/curry-shop-3d (kèm node_modules, bỏ qua data/) ...');
   copyDirectorySync(
     path.join(ROOT_DIR, 'games', 'curry-shop-3d'),
     path.join(STAGE_DIR, 'games', 'curry-shop-3d'),
-    new Set(['server.log', 'server-error.log'])
+    new Set(['data', 'server.log', 'server-error.log'])
   );
 
   // 3. Nhúng sẵn runtime/node.exe để máy người dùng chưa cài Node.js vẫn chạy 100% độc lập
@@ -678,9 +716,30 @@ function main() {
   fs.unlinkSync(payloadZipPath);
   fs.rmSync(STAGE_DIR, { recursive: true, force: true });
 
-  const finalSizeMb = (fs.statSync(SETUP_EXE_PATH).size / (1024 * 1024)).toFixed(2);
+  // 7. Tạo gói Hot-Patch OTA .ZIP (KHÔNG chứa data/, KHÔNG chứa node_modules/) + tính SHA-256
+  console.log(`  [+] Đang tạo gói Hot-Patch OTA .ZIP: ${path.basename(PATCH_ZIP_PATH)} ...`);
+  const { patchSha256, patchSizeBytes } = buildHotPatchZip(rootLauncherExe);
+
+  const exeSizeBytes = fs.statSync(SETUP_EXE_PATH).size;
+  const manifest = {
+    appCode: 'pho-co-ba-3d',
+    version: APP_VERSION,
+    tag: `phocoba-v${APP_VERSION}`,
+    setupExe: path.basename(SETUP_EXE_PATH),
+    setupSizeBytes: exeSizeBytes,
+    patchZip: path.basename(PATCH_ZIP_PATH),
+    patchSha256,
+    patchSizeBytes,
+    builtAt: new Date().toISOString()
+  };
+  fs.writeFileSync(path.join(DIST_ROOT, 'release-manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
+
+  const finalSizeMb = (exeSizeBytes / (1024 * 1024)).toFixed(2);
+  const patchSizeMb = (patchSizeBytes / (1024 * 1024)).toFixed(2);
   console.log('======================================================================');
   console.log(`  🎉 HOÀN TẤT! File bộ cài .EXE: ${SETUP_EXE_PATH} (${finalSizeMb} MB)`);
+  console.log(`  ⚡ Gói Hot-Patch OTA .ZIP: ${PATCH_ZIP_PATH} (${patchSizeMb} MB)`);
+  console.log(`  🔐 Hot-Patch SHA-256: ${patchSha256}`);
   console.log(`  🚀 File Launcher nhanh tại gốc: ${rootLauncherExe}`);
   console.log('======================================================================');
 }

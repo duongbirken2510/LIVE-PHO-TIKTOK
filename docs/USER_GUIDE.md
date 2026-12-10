@@ -57,7 +57,7 @@
    ```bash
    cd LIVE-PHO-TIKTOK/games/curry-shop-3d
    npm install
-   PORT=4011 BRIDGE_PORT=4012 node server.mjs
+   PORT=4011 node server.mjs
    ```
 2. Nếu bạn đóng gói hoặc chạy ứng dụng `.app` trên macOS bị Gatekeeper cảnh báo, chạy lệnh sau trong Terminal để mở khóa nhanh:
    ```bash
@@ -68,7 +68,7 @@
 ```bash
 cd LIVE-PHO-TIKTOK/games/curry-shop-3d
 npm install
-PORT=4011 BRIDGE_PORT=4012 node server.mjs
+PORT=4011 node server.mjs
 # Mở trình duyệt Chrome truy cập: http://localhost:4011
 ```
 
@@ -92,9 +92,7 @@ Khi trang **`http://localhost:4011`** mở ra, bạn sẽ thấy **cột bên tr
 2. **Kết nối trực tiếp với phòng LIVE của bạn:**
    - Sau khi bạn bấm **Phát trực tiếp (Go LIVE)** trên TikTok LIVE Studio, quay lại trang Admin `http://localhost:4011`.
    - Tại ô **`username TikTok (không cần @)`**, nhập ID kênh TikTok của bạn (ví dụ: `phocoba.official`) rồi bấm nút màu xanh **`Kết nối`**.
-   - Dòng trạng thái sẽ chuyển sang màu xanh lá: **`Đang live @username · X người xem · Y tim`**.
-3. **Hoặc dùng cầu nối TikFinity (Tùy chọn phụ trợ):**
-   - Nếu bạn đang dùng phần mềm **TikFinity Desktop** (bật Event API ở cổng `21213`), quán phở sẽ **tự động nhận diện** và hiện nhãn xanh `TikFinity: ●` ngay bên cạnh dòng trạng thái mà không cần cài đặt gì thêm.
+   - Dòng trạng thái sẽ chuyển sang màu xanh lá: **`Đang live @username · X người xem · Y tim`** *(kết nối trực tiếp 100%, không cần cài thêm bất kỳ phần mềm trung gian nào)*.
 
 ---
 
@@ -168,17 +166,17 @@ Tại **Thẻ số 2 (`Giọng đọc trên stage`)** và **Thẻ số 4 (`Phở
 1. **Tự động lưu giữ toàn bộ cấu hình (`settings.json`):**
    - Mọi thiết lập của bạn (Tên kênh, `username` TikTok, Chữ biển hiệu 3D, Giọng đọc Cô Ba, Tốc độ đọc, Âm lượng 3 kênh, Công tắc kịch bản) đều được lưu tự động vào file **`settings.json`** ở thư mục gốc của dự án (chỉ chiếm `< 1 KB`, hoàn toàn không làm đầy ổ C).
 2. **Cách sao lưu hoặc chuyển toàn bộ dự án sang ổ đĩa khác / máy tính khác:**
-   - Dự án được thiết kế dạng **Portable (Di động 100%)**: Bạn chỉ cần copy toàn bộ thư mục `LIVE-PHO-TIKTOK` (kèm file `settings.json` và `games/curry-shop-3d/gift-map.json`) sang ổ `D:\`, `E:\` hoặc USB rồi bấm `BAT-LIVE.bat` là chạy ngay với đầy đủ biển hiệu và giọng đọc đã cài.
-3. **Cách đổi danh sách 8 món quà TikTok (`gift-map.json`):**
-   - Mở file `games/curry-shop-3d/gift-map.json` bằng Notepad để thay tên hoặc ID quà TikTok tương ứng với 8 mã món ăn (`incense`, `temple`, `tree`, `fruit`, `lamp`, `lantern`, `bell`, `grand`).
+   - Dự án được thiết kế dạng **Portable (Di động 100%)**: Bạn chỉ cần copy toàn bộ thư mục `LIVE-PHO-TIKTOK` (kèm file `settings.json`) sang ổ `D:\`, `E:\` hoặc USB rồi bấm `BAT-LIVE.bat` là chạy ngay với đầy đủ biển hiệu và giọng đọc đã cài.
+3. **Cách đổi danh sách 8 món quà TikTok (`server.mjs`):**
+   - Bảng `GIFT_BY_NAME` trong `games/curry-shop-3d/server.mjs` đã tích hợp sẵn tên/ID quà và tự động quy đổi mọi món quà khác theo mệnh giá xu (`1`, `5`, `10`, `20`, `30`, `50`, `100`, `500+` xu) sang 8 món phở tương ứng.
 
 ---
 
 ## 6. Bước 6: Mẹo tối ưu RAM/GPU, Giải phóng Port 4011 & Xử lý sự cố thường gặp
 
-1. **Cách tắt Server và giải phóng hoàn toàn Port 4011 / 4012 trong 1 giây:**
+1. **Cách tắt Server và giải phóng hoàn toàn Port 4011 trong 1 giây:**
    - **Cách 1 (Ngay trên trình duyệt):** Bấm nút màu đỏ **`🔌 Tắt Live & Giải phóng Port 4011`** ở góc trên bên phải Thẻ số 1 (hoặc nút `🔌 Tắt Server (Giải phóng Port)` ở Thẻ số 4).
-   - **Cách 2 (Bằng file `.bat`):** Nhấp đúp vào file **`TAT-LIVE.bat`** (hoặc `DUNG_QUAN_PHO_3D.bat`) ở thư mục gốc. Toàn bộ tiến trình Node.js và cổng `4011` / `4012` sẽ được đóng sạch sẽ 100%.
+   - **Cách 2 (Bằng file `.bat`):** Nhấp đúp vào file **`TAT-LIVE.bat`** (hoặc `DUNG_QUAN_PHO_3D.bat`) ở thư mục gốc. Toàn bộ tiến trình Node.js và cổng `4011` sẽ được đóng sạch sẽ 100%.
 2. **Mẹo giảm tải GPU/CPU cho máy tính cấu hình vừa hoặc laptop (`Chế độ Lite 30 FPS`):**
    - Khi thêm link vào TikTok LIVE Studio, bạn chỉ cần thêm `&lite=1` vào cuối đường dẫn:
      ```text
@@ -228,8 +226,7 @@ Tại **Thẻ số 2 (`Giọng đọc trên stage`)** và **Thẻ số 4 (`Phở
    - In **TikTok LIVE Studio**, add a **Link / Browser Source** set to **`1080 × 1920`** (portrait `9:16`) and paste `http://lvh.me:4011/?view=stage`.
    - *(Note: `lvh.me` resolves directly to `127.0.0.1` on your machine while bypassing TikTok LIVE Studio's `localhost` filter).*
 2. **Connect Your TikTok Account:**
-   - Once your stream is live in TikTok LIVE Studio, type your TikTok handle (without `@`) into **`username TikTok`** and click **`Kết nối`** (Connect).
-   - Alternatively, if you run **TikFinity Desktop** with WebSocket Event API enabled on port `21213`, the built-in bridge (`Port 4012`) connects automatically.
+   - Once your stream is live in TikTok LIVE Studio, type your TikTok handle (without `@`) into **`username TikTok`** and click **`Kết nối`** (Connect) — 100% standalone with zero external bridge tools required.
 
 ---
 
@@ -256,7 +253,7 @@ Tại **Thẻ số 2 (`Giọng đọc trên stage`)** và **Thẻ số 4 (`Phở
 
 - **Portable Configuration Backup:** All channel names, 3D signboard text, voice selections, and audio mixer levels are saved automatically in **`settings.json`** at the project root (`< 1 KB`). Copy the project folder to any drive (`D:\`, external SSD) to migrate your entire setup with zero data loss.
 - **Low-GPU / Laptop Mode (`?lite=1`):** Append `&lite=1` to the stage URL (`http://lvh.me:4011/?view=stage&lite=1`) to cap rendering at `30 FPS` and disable real-time shadows for ultra-low GPU usage.
-- **1-Click Server Shutdown & Port 4011 Release:** Click the red **`🔌 Tắt Live & Giải phóng Port 4011`** button directly in the web dashboard, or double-click **`TAT-LIVE.bat`** (or **`DUNG_QUAN_PHO_3D.bat`**) to cleanly terminate the server and free ports `4011` and `4012`.
+- **1-Click Server Shutdown & Port 4011 Release:** Click the red **`🔌 Tắt Live & Giải phóng Port 4011`** button directly in the web dashboard, or double-click **`TAT-LIVE.bat`** (or **`DUNG_QUAN_PHO_3D.bat`**) to cleanly terminate the server and free port `4011`.
 
 ---
 

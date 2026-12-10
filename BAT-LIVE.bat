@@ -14,6 +14,5 @@ echo Link TikTok LIVE Studio: http://lvh.me:4011/?view=stage  (1080 x 1920)
 echo Bam nut "Tat Live & Giai phong Port 4011" tren web hoac dong cua so nay de tat.
 echo.
 set PORT=4011
-set BRIDGE_PORT=4012
 start "" cmd /c "timeout /t 2 >nul & start http://localhost:4011"
 node server.mjs

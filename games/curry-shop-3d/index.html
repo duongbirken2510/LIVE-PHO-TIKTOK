@@ -4,7 +4,7 @@
 <script>
 const _sp=new URLSearchParams(location.search);
 if(_sp.get("lite")==="1")document.documentElement.classList.add("lite");
-if(_sp.get("view")==="stage"||_sp.has("overlay"))document.documentElement.classList.add("is-stage");
+if(_sp.get("view")==="stage"||_sp.has("overlay")||location.pathname==="/stage")document.documentElement.classList.add("is-stage");
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,7 +12,7 @@ if(_sp.get("view")==="stage"||_sp.has("overlay"))document.documentElement.classL
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <button id="stage-unblock" class="stage-unblock" hidden>🔊 Bấm vào đây để bật tiếng</button>
@@ -23,9 +23,12 @@ if(_sp.get("view")==="stage"||_sp.has("overlay"))document.documentElement.classL
   <aside class="admin-col">
    <!-- CARD 1: Kết nối TikTok LIVE -->
    <section class="adm-card">
-    <div class="adm-between adm-mb-sm">
+    <div class="adm-between adm-mb-sm" style="gap:8px;flex-wrap:wrap">
      <h2 class="adm-card-title" style="margin:0">Kết nối TikTok LIVE</h2>
-     <button id="btn-kill-server" class="adm-btn adm-btn-danger" type="button" title="Đóng toàn bộ tiến trình Node/TTS và giải phóng hoàn toàn cổng 4011">🔌 Tắt Live & Giải phóng Port 4011</button>
+     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <a href="https://zalo.me/g/gtzkglgazbwa8omcl1xw" target="_blank" rel="noopener noreferrer" class="adm-btn" style="text-decoration:none;background:#0ea5e9;color:#020617;font-weight:800;border:1px solid rgba(56,189,248,.65)" title="Tham gia Nhóm Zalo Cộng Đồng Chủ Kênh Duong Birken">💬 Nhóm Zalo Chủ Kênh</a>
+      <button id="btn-kill-server" class="adm-btn adm-btn-danger" type="button" title="Đóng toàn bộ tiến trình Node/TTS và giải phóng hoàn toàn cổng 4011">🔌 Tắt Live & Giải phóng Port 4011</button>
+     </div>
     </div>
     <div class="adm-row">
      <input id="tiktok-user" class="adm-input flex-1" placeholder="username TikTok (không cần @)" maxlength="50">
@@ -34,7 +37,6 @@ if(_sp.get("view")==="stage"||_sp.has("overlay"))document.documentElement.classL
     </div>
     <div class="adm-status-line">
      Trạng thái: <span id="tiktok-status" class="text-slate-400">Chưa kết nối</span>
-     <span id="bridge" class="bridge-pill" title="Cầu nối TikFinity phụ trợ"></span>
     </div>
     <div id="tiktok-msg" class="adm-msg" hidden></div>
     <div class="adm-link-box">
@@ -169,7 +171,7 @@ if(_sp.get("view")==="stage"||_sp.has("overlay"))document.documentElement.classL
     <h2 class="adm-card-title">Thông tin dự án & Tác giả (Info)</h2>
     <div class="adm-info-body">
      <p>
-      <b class="text-amber-300">Phở Cô Ba 3D (Live-Pho v2.0)</b> — Game mô phỏng quán phở đêm 3D tương tác tự động 100% cho TikTok LIVE, phát triển và nâng cấp bởi
+      <b class="text-amber-300">Phở Cô Ba 3D (Live-Pho v2.1.0 · FREE 0đ)</b> — Game mô phỏng quán phở đêm 3D tương tác tự động 100% cho TikTok LIVE, phát triển và nâng cấp bởi
       <a href="https://duongbirken.deta.vn" target="_blank" rel="noreferrer" class="adm-author-link">Duong Birken</a>.
      </p>
      <div class="adm-wrap-btns adm-mt-sm">
@@ -205,6 +207,6 @@ if(_sp.get("view")==="stage"||_sp.has("overlay"))document.documentElement.classL
   </div>
  </div>
 </div>
-<script type="module" src="game.js?v=22"></script>
+<script type="module" src="game.js?v=23"></script>
 </body>
 </html>

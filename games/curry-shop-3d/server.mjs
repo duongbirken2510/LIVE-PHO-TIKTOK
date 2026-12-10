@@ -1,15 +1,20 @@
 import crypto from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import {spawn} from 'node:child_process';
+import {spawn, execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {TikTokLiveConnection, WebcastEvent, ControlEvent} from 'tiktok-live-connector';
 import {MsEdgeTTS, OUTPUT_FORMAT} from 'msedge-tts';
-import {startBridge} from './tikfinity-bridge.mjs';
+import {APP_CODE, createCommunityLicenseManager} from './community-license.mjs';
 
+const APP_VERSION = '2.1.0';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(root, '..', '..');
+const DATA_DIR = path.join(projectRoot, 'data');
+fs.mkdirSync(DATA_DIR, {recursive: true});
+const communityLicense = createCommunityLicenseManager(DATA_DIR);
 const SETTINGS_FILE = path.join(projectRoot, 'settings.json');
 const clients = new Set();
 const stageSpeakers = [];
@@ -19,7 +24,6 @@ const journal = [];
 const epoch = crypto.randomUUID();
 const ttsCache = new Map();
 const gamePort = Number(process.env.PORT || 4011);
-const bridgePort = Number(process.env.BRIDGE_PORT || 4012);
 
 // ---------- Settings persistence (settings.json giống LIVE-TRANGNGUYEN) ----------
 let settings = {
@@ -163,8 +167,41 @@ function scheduleReconnect(why) {
  }, delay);
 }
 
-const nickOf = data => data?.user?.nickname || data?.nickname || data?.user?.uniqueId || data?.uniqueId || 'Khách TikTok';
-const userOf = data => data?.user?.uniqueId || data?.uniqueId || data?.user?.displayId || nickOf(data);
+const extractAvatarRaw = data => {
+ const u = data?.user || data?.fromUser || data?.sender || data || {};
+ const pick = box => {
+  if (!box) return '';
+  if (typeof box === 'string' && box.startsWith('http')) return box;
+  const list = box.urlList || box.urls || box.url;
+  if (Array.isArray(list)) return list.find(x => typeof x === 'string' && x.startsWith('http')) || '';
+  return typeof list === 'string' && list.startsWith('http') ? list : '';
+ };
+ return pick(u.avatarThumb) || pick(u.avatarMedium) || pick(u.avatarLarge) || pick(u.profilePicture) || pick(u.profilePictureUrl) || pick(data?.avatarThumb) || '';
+};
+const avatarOf = data => {
+ const raw = extractAvatarRaw(data);
+ if (raw && /^https:\/\/[^/]*(tiktokcdn|ibyteimg|ibytedtos|byteimg|muscdn|tiktokv)/i.test(raw)) {
+  return `/api/avatar-proxy?url=${encodeURIComponent(raw)}`;
+ }
+ return raw;
+};
+const nickOf = data => {
+ const u = data?.user || data?.fromUser || data?.sender || {};
+ for (const c of [u.nickname, data?.nickname, u.displayId, u.uniqueId, data?.displayId, data?.uniqueId]) {
+  if (typeof c === 'string' && c.trim() && c.trim() !== '0') return c.trim();
+ }
+ return 'Khách TikTok';
+};
+const userOf = data => {
+ const u = data?.user || data?.fromUser || data?.sender || {};
+ for (const c of [u.displayId, u.uniqueId, u.handle, u.shortId, u.idStr, u.id, u.userId, u.secUid, data?.displayId, data?.uniqueId]) {
+  if (c !== null && c !== undefined) {
+   const s = String(c).trim();
+   if (s && s !== '0' && s !== 'undefined' && s !== 'null') return s;
+  }
+ }
+ return `nick_${String(nickOf(data)).toLowerCase().replace(/\s+/g, '_')}`;
+};
 const socialThrottle = new Map();
 function allowSocial(type, gapMs) {
  const now = Date.now();
@@ -214,45 +251,51 @@ async function connectTikTok(cleanUser) {
   const key = `${username}_${giftId}`;
   const total = Number(data?.repeatCount) || 1;
   const delta = total - (streakCounts.get(key) || 0);
-  const isStreakable = (data?.gift?.type ?? data?.giftDetails?.giftType ?? data?.giftType) === 1;
+  const isStreakable = data?.gift?.type === 1 || data?.gift?.combo === true || (data?.giftDetails?.giftType ?? data?.giftType) === 1;
   if (isStreakable && !data?.repeatEnd) streakCounts.set(key, total);
   else streakCounts.delete(key);
   if (delta <= 0) return;
   const giftName = data?.gift?.name || data?.giftDetails?.giftName || data?.giftName || 'Quà';
   const diamondCount = data?.gift?.diamondCount || data?.diamondCount || data?.giftDetails?.diamondCount || 1;
   const action = mapGiftToAction(giftName, giftId, diamondCount);
-  pushEvent({action, name: String(nickOf(data)).slice(0, 40), count: Math.min(100, delta), giftLabel: giftName});
+  pushEvent({action, name: String(nickOf(data)).slice(0, 40), avatar: avatarOf(data), count: Math.min(100, delta), giftLabel: giftName});
  });
 
  conn.on(WebcastEvent.MEMBER, data => {
   if (!allowSocial('join', 8000)) return;
-  pushEvent({kind: 'social', social: 'join', name: String(nickOf(data)).slice(0, 40)});
+  pushEvent({kind: 'social', social: 'join', name: String(nickOf(data)).slice(0, 40), avatar: avatarOf(data)});
  });
 
  conn.on(WebcastEvent.FOLLOW, data => {
   if (!allowSocial('follow', 5000)) return;
-  pushEvent({kind: 'social', social: 'follow', name: String(nickOf(data)).slice(0, 40)});
+  pushEvent({kind: 'social', social: 'follow', name: String(nickOf(data)).slice(0, 40), avatar: avatarOf(data)});
  });
 
  conn.on(WebcastEvent.LIKE, data => {
-  if (typeof data?.totalLikeCount === 'number') {
-   liveStats.totalLikes = data.totalLikeCount;
+  const likeCount = Math.max(1, Number(data?.count ?? data?.likeCount) || 1);
+  const rawTotal = Number(data?.total ?? data?.totalLikeCount);
+  if (Number.isFinite(rawTotal) && rawTotal > 0) {
+   liveStats.totalLikes = Math.max(liveStats.totalLikes, Math.round(rawTotal));
+   broadcastStatus();
+  } else {
+   liveStats.totalLikes += likeCount;
    broadcastStatus();
   }
   if (!allowSocial('like', 6000)) return;
-  pushEvent({kind: 'social', social: 'like', name: String(nickOf(data)).slice(0, 40), likeCount: Number(data?.likeCount) || 1});
+  pushEvent({kind: 'social', social: 'like', name: String(nickOf(data)).slice(0, 40), avatar: avatarOf(data), likeCount});
  });
 
  conn.on(WebcastEvent.CHAT, data => {
   if (!allowSocial('chat', 6000)) return;
   const comment = String(data?.content || data?.comment || '').trim().slice(0, 80);
   if (!comment) return;
-  pushEvent({kind: 'social', social: 'chat', name: String(nickOf(data)).slice(0, 40), comment});
+  pushEvent({kind: 'social', social: 'chat', name: String(nickOf(data)).slice(0, 40), avatar: avatarOf(data), comment});
  });
 
  conn.on(WebcastEvent.ROOM_USER, data => {
-  if (typeof data?.viewerCount === 'number') {
-   liveStats.viewerCount = data.viewerCount;
+  const viewerCount = Number(data?.total ?? data?.viewerCount);
+  if (Number.isFinite(viewerCount) && viewerCount >= 0) {
+   liveStats.viewerCount = Math.round(viewerCount);
    broadcastStatus();
   }
  });
@@ -463,6 +506,86 @@ async function readJsonBody(req, maxBytes = 8192) {
  return raw ? JSON.parse(raw) : {};
 }
 
+// ---------- Kiểm tra phiên bản mới & Tự động cập nhật 1-Click Hot-Patch OTA SHA-256 (duongbirken2510/birken-releases) ----------
+const DEFAULT_EXE_UPDATE_URL = `https://github.com/duongbirken2510/birken-releases/releases/download/phocoba-v${APP_VERSION}/Pho-Co-Ba-3D-Setup-v${APP_VERSION}.exe`;
+let updateInfo = {
+ checked: false,
+ currentVersion: APP_VERSION,
+ latestVersion: APP_VERSION,
+ hasUpdate: false,
+ downloadUrl: DEFAULT_EXE_UPDATE_URL,
+ patchUrl: '',
+ patchSha256: '',
+ releaseNotes: '',
+ checkedAt: ''
+};
+let isDownloadingUpdate = false;
+
+function copyHotPatchSafe(srcDir, destDir) {
+ const skipTopLevel = new Set(['data', 'runtime', 'node_modules', 'settings.json']);
+ for (const entry of fs.readdirSync(srcDir)) {
+  if (skipTopLevel.has(entry.toLowerCase())) continue;
+  const srcPath = path.join(srcDir, entry);
+  const destPath = path.join(destDir, entry);
+  const st = fs.statSync(srcPath);
+  if (st.isDirectory()) {
+   fs.mkdirSync(destPath, {recursive: true});
+   copyHotPatchSafe(srcPath, destPath);
+  } else {
+   fs.mkdirSync(path.dirname(destPath), {recursive: true});
+   try {
+    fs.copyFileSync(srcPath, destPath);
+   } catch {}
+  }
+ }
+}
+
+function compareVersionStrings(curVer, latestVer) {
+ const a = String(curVer || '0.0.0').replace(/^v/i, '').trim().split('.').map(n => parseInt(n, 10) || 0);
+ const b = String(latestVer || '0.0.0').replace(/^v/i, '').trim().split('.').map(n => parseInt(n, 10) || 0);
+ for (let i = 0; i < 3; i++) {
+  if ((b[i] || 0) > (a[i] || 0)) return 1;
+  if ((b[i] || 0) < (a[i] || 0)) return -1;
+ }
+ return 0;
+}
+
+async function checkAppVersionOnStartupOnce() {
+ try {
+  const birkenManifestUrl = 'https://raw.githubusercontent.com/duongbirken2510/birken-releases/main/versions.json';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  const resp = await fetch(birkenManifestUrl, {
+   headers: {Accept: 'application/json', 'Cache-Control': 'no-cache'},
+   signal: controller.signal
+  }).catch(() => null);
+  clearTimeout(timer);
+  if (resp && resp.ok) {
+   const manifestRaw = await resp.json();
+   const hubEntry = manifestRaw?.apps?.[APP_CODE] || manifestRaw?.[APP_CODE];
+   if (hubEntry && hubEntry.latestVersion) {
+    const latestClean = String(hubEntry.latestVersion).replace(/^v/i, '').trim();
+    const hasUpdate = compareVersionStrings(APP_VERSION, latestClean) > 0;
+    updateInfo = {
+     checked: true,
+     currentVersion: APP_VERSION,
+     latestVersion: latestClean || APP_VERSION,
+     hasUpdate,
+     downloadUrl: String(hubEntry.downloadUrl || DEFAULT_EXE_UPDATE_URL).trim(),
+     patchUrl: String(hubEntry.patchUrl || '').trim(),
+     patchSha256: String(hubEntry.patchSha256 || '').trim().toLowerCase(),
+     releaseNotes: hubEntry.releaseNotes || 'Cập nhật mới nhất cho Quán Phở Đêm Cô Ba 3D.',
+     checkedAt: new Date().toISOString()
+    };
+   }
+  }
+  updateInfo.checked = true;
+ } catch {
+  updateInfo.checked = true;
+ }
+ return updateInfo;
+}
+
 // ---------- HTTP Server ----------
 const server = http.createServer(async (req, res) => {
  if (!hostAllowed(req)) { res.writeHead(403); res.end(); return; }
@@ -471,6 +594,119 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(code, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'});
   res.end(JSON.stringify(obj));
  };
+
+ // ---------- Cổng Kích Hoạt SĐT Zalo Bản Cộng Đồng Vĩnh Viễn (0đ) ----------
+ if (url.pathname === '/api/community/status' && req.method === 'GET') {
+  sendJson(200, communityLicense.getStatusPayload());
+  return;
+ }
+
+ if (url.pathname === '/api/community/activate' && req.method === 'POST') {
+  try {
+   const body = await readJsonBody(req);
+   const phone = typeof body?.phone === 'string' ? body.phone : '';
+   const tiktok = typeof body?.tiktok === 'string' ? body.tiktok : '';
+   const result = await communityLicense.activateWithPhone(phone, tiktok);
+   sendJson(result.ok ? 200 : 400, result);
+  } catch (err) {
+   sendJson(500, {ok: false, error: err?.message || 'Lỗi kích hoạt bản cộng đồng.'});
+  }
+  return;
+ }
+
+ if (url.pathname === '/api/version' && req.method === 'GET') {
+  if (!updateInfo.checked || url.searchParams.get('force') === '1') {
+   await checkAppVersionOnStartupOnce();
+  }
+  sendJson(200, {ok: true, ...updateInfo});
+  return;
+ }
+
+ if (url.pathname === '/api/system/auto-update' && req.method === 'POST') {
+  if (isDownloadingUpdate) {
+   sendJson(200, {ok: false, error: 'Hệ thống đang tải gói cập nhật ở chế độ nền, vui lòng đợi...'});
+   return;
+  }
+  isDownloadingUpdate = true;
+  try {
+   await checkAppVersionOnStartupOnce();
+   if (!updateInfo.hasUpdate) {
+    isDownloadingUpdate = false;
+    sendJson(200, {ok: false, error: `Bạn đang dùng phiên bản mới nhất (v${APP_VERSION}).`});
+    return;
+   }
+   if (updateInfo.patchUrl) {
+    const patchResp = await fetch(updateInfo.patchUrl, {method: 'GET', redirect: 'follow'});
+    if (!patchResp.ok) throw new Error(`Không tải được gói Hot-Patch OTA (HTTP ${patchResp.status})`);
+    const patchBuf = Buffer.from(await patchResp.arrayBuffer());
+    if (patchBuf.length < 16 * 1024 || patchBuf[0] !== 0x50 || patchBuf[1] !== 0x4b || patchBuf[2] !== 0x03 || patchBuf[3] !== 0x04) {
+     throw new Error('Gói Hot-Patch OTA không đúng định dạng ZIP.');
+    }
+    if (updateInfo.patchSha256) {
+     const actualSha = crypto.createHash('sha256').update(patchBuf).digest('hex').toLowerCase();
+     if (actualSha !== updateInfo.patchSha256) {
+      throw new Error('Mã kiểm tra toàn vẹn SHA-256 của gói Hot-Patch không khớp!');
+     }
+    }
+    const otaTmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'phocoba-ota-'));
+    const zipFile = path.join(otaTmpRoot, 'patch.zip');
+    const extractDir = path.join(otaTmpRoot, 'extracted');
+    fs.writeFileSync(zipFile, patchBuf);
+    fs.mkdirSync(extractDir, {recursive: true});
+    if (process.platform === 'win32') {
+     execFileSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -Path '${zipFile.replace(/'/g, "''")}' -DestinationPath '${extractDir.replace(/'/g, "''")}' -Force`], {windowsHide: true});
+    } else {
+     execFileSync('unzip', ['-oq', zipFile, '-d', extractDir]);
+    }
+    copyHotPatchSafe(extractDir, projectRoot);
+    try { fs.rmSync(otaTmpRoot, {recursive: true, force: true}); } catch {}
+    isDownloadingUpdate = false;
+    sendJson(200, {
+     ok: true,
+     mode: 'hot-patch',
+     latestVersion: updateInfo.latestVersion,
+     message: `🎉 Đã cập nhật Hot-Patch OTA v${updateInfo.latestVersion} thành công (bảo toàn 100% dữ liệu & bản quyền)! Hãy mở lại phần mềm để áp dụng bản mới.`
+    });
+    return;
+   }
+   const rawUrl = String(updateInfo.downloadUrl || '').trim();
+   const resp = await fetch(rawUrl, {method: 'GET', redirect: 'follow'});
+   if (!resp.ok) throw new Error(`Không tải được bộ cài (HTTP ${resp.status})`);
+   const buf = Buffer.from(await resp.arrayBuffer());
+   if (buf.length < 5 * 1024 * 1024 || buf[0] !== 0x4d || buf[1] !== 0x5a) {
+    throw new Error('Gói cài đặt tải về không hợp lệ.');
+   }
+   const tempExePath = path.join(os.tmpdir(), `Pho-Co-Ba-3D-Setup-v${updateInfo.latestVersion || 'latest'}.exe`);
+   fs.writeFileSync(tempExePath, buf);
+   const child = spawn(tempExePath, [], {detached: true, stdio: 'ignore', windowsHide: false});
+   child.unref();
+   isDownloadingUpdate = false;
+   sendJson(200, {
+    ok: true,
+    mode: 'installer',
+    tempExePath,
+    latestVersion: updateInfo.latestVersion,
+    message: `🎉 Đã tải xong Quán Phở Cô Ba 3D v${updateInfo.latestVersion}! Đang mở trình cài đặt nâng cấp.`
+   });
+  } catch (err) {
+   isDownloadingUpdate = false;
+   sendJson(500, {ok: false, error: err?.message || String(err)});
+  }
+  return;
+ }
+
+ // Quy tắc chặn route an toàn tuyệt đối cho sóng LIVE:
+ // - CHỈ redirect 302 -> /activate khi truy cập Bàn Điều Khiển Admin (/) mà chưa kích hoạt.
+ // - TUYỆT ĐỐI KHÔNG chặn /?view=stage, /stage, /activate, /api/*, /assets/*, /huong-dan.
+ if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+  const viewParam = String(url.searchParams.get('view') || '').trim().toLowerCase();
+  const isStageReq = viewParam === 'stage' || url.searchParams.has('overlay');
+  if (!isStageReq && !communityLicense.isActivated()) {
+   res.writeHead(302, {Location: '/activate', 'Cache-Control': 'no-store'});
+   res.end();
+   return;
+  }
+ }
 
  if (url.pathname === '/api/poll' && req.method === 'GET') {
   const after = Number(url.searchParams.get('after'));
@@ -535,7 +771,33 @@ const server = http.createServer(async (req, res) => {
  }
 
  if (url.pathname === '/api/tiktok/status' && req.method === 'GET') {
-  sendJson(200, {success: true, data: liveStats, bridge: bridge.status});
+  sendJson(200, {success: true, data: liveStats});
+  return;
+ }
+
+ if (url.pathname === '/api/avatar-proxy' && req.method === 'GET') {
+  const rawUrl = String(url.searchParams.get('url') || '').trim();
+  if (!/^https:\/\/[^/]*(tiktokcdn|ibyteimg|ibytedtos|byteimg|muscdn|tiktokv|akamaized)/i.test(rawUrl)) {
+   res.writeHead(204); res.end(); return;
+  }
+  try {
+   const upstream = await fetch(rawUrl, {
+    headers: {
+     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+     Accept: 'image/webp,image/avif,image/apng,image/*,*/*;q=0.8',
+     Referer: 'https://www.tiktok.com/'
+    },
+    signal: AbortSignal.timeout(3500)
+   });
+   if (!upstream.ok) { res.writeHead(204); res.end(); return; }
+   const mime = upstream.headers.get('content-type') || 'image/jpeg';
+   if (!mime.startsWith('image/')) { res.writeHead(204); res.end(); return; }
+   const buf = Buffer.from(await upstream.arrayBuffer());
+   res.writeHead(200, {'Content-Type': mime, 'Cache-Control': 'public, max-age=1800', 'Access-Control-Allow-Origin': '*'});
+   res.end(buf);
+  } catch {
+   res.writeHead(204); res.end();
+  }
   return;
  }
 
@@ -580,7 +842,6 @@ const server = http.createServer(async (req, res) => {
    clearInterval(heartbeat);
    for (const c of clients) { try { c.res.end(); } catch {} }
    clients.clear();
-   try { bridge.close(); } catch {}
    try { vieneuProc?.kill(); } catch {}
    try { server.closeAllConnections?.(); } catch {}
    server.close(() => process.exit(0));
@@ -714,11 +975,6 @@ const server = http.createServer(async (req, res) => {
   return;
  }
 
- if (url.pathname === '/api/bridge' && req.method === 'GET') {
-  sendJson(200, bridge.status);
-  return;
- }
-
  if (url.pathname === '/api/social' && req.method === 'POST') {
   try {
    const e = await readJsonBody(req, 4096);
@@ -736,7 +992,8 @@ const server = http.createServer(async (req, res) => {
   try {
    const e = await readJsonBody(req);
    if (!actions.has(e.action) || !Number.isInteger(e.count) || e.count < 1 || e.count > 100) throw Error('invalid');
-   const ev = pushEvent({action: e.action, name: String(e.name || 'Khách quý').slice(0, 40), count: e.count, ...(e.preview === true ? {preview: true} : {})});
+   const cleanAvatar = typeof e.avatar === 'string' && /^(?:\/api\/avatar-proxy\?url=|https:\/\/)/i.test(e.avatar) ? e.avatar.slice(0, 400) : '';
+   const ev = pushEvent({action: e.action, name: String(e.name || 'Khách quý').slice(0, 40), count: e.count, ...(cleanAvatar ? {avatar: cleanAvatar} : {}), ...(e.preview === true ? {preview: true} : {})});
    sendJson(200, {ok: true, id: ev.id});
   } catch {
    res.writeHead(400); res.end('Invalid event');
@@ -754,8 +1011,8 @@ const server = http.createServer(async (req, res) => {
   return;
  }
 
- const files = {'/': 'index.html', '/index.html': 'index.html', '/style.css': 'style.css', '/game.js': 'game.js', '/vendor/three.module.js': 'vendor/three.module.js'};
- if (/^\/vendor\/[a-zA-Z0-9._-]+\.js$/.test(url.pathname) && fs.existsSync(path.join(root, url.pathname.slice(1)))) files[url.pathname] = url.pathname.slice(1);
+ const files = {'/': 'index.html', '/index.html': 'index.html', '/stage': 'index.html', '/activate': 'activate.html', '/style.css': 'style.css', '/game.js': 'game.js', '/vendor/three.module.js': 'vendor/three.module.js'};
+ if (/^\/vendor\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.js$/.test(url.pathname) && fs.existsSync(path.join(root, url.pathname.slice(1)))) files[url.pathname] = url.pathname.slice(1);
  if (/^\/assets\/[a-f0-9]{64}\.(png|webp|jpg|mp3)$/.test(url.pathname) && fs.existsSync(path.join(root, url.pathname.slice(1)))) files[url.pathname] = url.pathname.slice(1);
  if (/^\/assets\/models\/[a-zA-Z0-9_-]+\.glb$/.test(url.pathname) && fs.existsSync(path.join(root, url.pathname.slice(1)))) files[url.pathname] = url.pathname.slice(1);
  if (req.method !== 'GET' || !files[url.pathname]) { res.writeHead(404); res.end(); return; }
@@ -765,14 +1022,17 @@ const server = http.createServer(async (req, res) => {
  fs.createReadStream(path.join(root, file)).pipe(res);
 });
 
-const bridge = startBridge({root, gameUrl: `http://127.0.0.1:${gamePort}`, port: bridgePort});
 startVieneuWorker();
 const heartbeat = setInterval(() => { for (const c of clients) { try { c.res.write(': heartbeat\n\n'); } catch {} } }, 15000);
 
 server.listen(gamePort, '127.0.0.1', () => {
  console.log(`Admin Dashboard: http://localhost:${gamePort}  |  Link LIVE Studio: http://lvh.me:${gamePort}/?view=stage`);
- if (wantUser) {
+ checkAppVersionOnStartupOnce().catch(() => {});
+ setTimeout(() => {
+  communityLicense.retryPendingSyncIfNeeded().catch(() => {});
+ }, 2500);
+ if (wantUser && process.env.NO_AUTOCONNECT !== '1') {
   connectTikTok(wantUser).catch(err => scheduleReconnect(`Chưa kết nối được (${err?.message || err})`));
  }
 });
-server.on('error', err => { console.error(err.message); bridge.close(); clearInterval(heartbeat); process.exitCode = 1; });
+server.on('error', err => { console.error(err.message); clearInterval(heartbeat); process.exitCode = 1; });

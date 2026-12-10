@@ -5,10 +5,10 @@
   <img src="docs/media/live_pho_brand_banner.png" alt="LIVE-PHO-TIKTOK — Phở Cô Ba 3D Brand Banner" width="100%" />
   <br /><br />
   <p>
-    <b>🇻🇳 Quán Phở Đêm 3D Tự Động 100% · Giọng Đọc AI Cô Ba 3 Tầng (VieNeu-TTS / Microsoft Edge Hoài My / Google) · 6 Khay Nguyên Liệu Inox &amp; 8 Món Phở Gắn Quà TikTok · Kết Nối Trực Tiếp `@username` &amp; TikFinity · Nhạc Nền 90 BPM Không Bản Quyền</b>
+    <b>🇻🇳 Quán Phở Đêm 3D Tự Động 100% · Giọng Đọc AI Cô Ba 3 Tầng (VieNeu-TTS / Microsoft Edge Hoài My / Google) · 6 Khay Nguyên Liệu Inox &amp; 8 Món Phở Gắn Quà TikTok · Kết Nối Độc Lập Trực Tiếp `@username` · Nhạc Nền 90 BPM Không Bản Quyền</b>
   </p>
   <p>
-    <i>🇬🇧 100% Automated 3D Vietnamese Pho Stall for TikTok LIVE (`1080 × 1920`) · 3-Tier Vietnamese AI Voice Host · Three.js r170 InstancedMesh 3D Graphics · Procedural Web Audio Synthesizer &amp; Auto-Ducking · Direct Webcast &amp; TikFinity Bridge</i>
+    <i>🇬🇧 100% Automated 3D Vietnamese Pho Stall for TikTok LIVE (`1080 × 1920`) · 3-Tier Vietnamese AI Voice Host · Three.js r186 PBR &amp; InstancedMesh 3D Graphics · Procedural Web Audio Synthesizer &amp; Auto-Ducking · 100% Standalone Direct Webcast</i>
   </p>
   <p>
     🌐 <b>Website Tác giả / Author:</b> <a href="https://duongbirken.deta.vn"><b>Duong Birken — https://duongbirken.deta.vn</b></a>
@@ -109,9 +109,8 @@ Trên khung hình dọc chuẩn **`1080 × 1920` (9:16)**, người xem bước 
 - **Auto-Ducking thông minh:** Ngay khi Cô Ba bắt đầu nói, hệ thống tự động hạ mượt nhạc nền xuống còn **`5%`** và tiếng bếp xuống **`14%`**, đồng thời khuếch đại giọng đọc Cô Ba lên **`1.55×`** để lời thoại luôn rõ ràng, nổi bật nhất.
 - **Chống vọng tiếng thông minh (`Speaker Arbitration`):** Mặc định chỉ màn hình Stage (`http://lvh.me:4011/?view=stage`) phát tiếng. Nếu bạn bật **`🔈 Bật loa tại Admin`** để nghe thử mà mở thêm trang Stage trong TikTok LIVE Studio, tab Admin sẽ tự động tắt loa nghe thử ngay lập tức để không bao giờ bị đè 2 luồng tiếng.
 
-### ⚡ 3.3. Kết Nối Kép TikTok LIVE & Hàng Đợi Ưu Tiên Khách Thật
-- **Kết nối trực tiếp bằng `@username` (`tiktok-live-connector`):** Chỉ cần gõ username TikTok vào ô trên Dashboard và bấm **Kết nối** — không cần cài bất kỳ phần mềm trung gian nào. Hệ thống tự động tính số lượng quà combo (`streakCounts`) và tự kết nối lại theo cấp số nhân (`15s ➔ 30s ➔ 60s ➔ 120s`) nếu mạng chập chờn.
-- **Tích hợp sẵn Cầu nối TikFinity (`Port 4012`):** Song song với kết nối trực tiếp, server luôn mở sẵn `tikfinity-bridge.mjs` lắng nghe `ws://127.0.0.1:21213/` dành cho các chủ kênh thích dùng TikFinity Desktop.
+### ⚡ 3.3. Kết Nối Độc Lập 100% Trực Tiếp TikTok LIVE & Hàng Đợi Ưu Tiên Khách Thật
+- **Kết nối trực tiếp bằng `@username` (`tiktok-live-connector`):** Chỉ cần gõ username TikTok vào ô trên Dashboard và bấm **Kết nối** — hoạt động độc lập 100%, không phụ thuộc TikFinity hay bất kỳ phần mềm trung gian nào. Hệ thống tự động tính số lượng quà combo (`streakCounts`) và tự kết nối lại theo cấp số nhân (`15s ➔ 30s ➔ 60s ➔ 120s`) nếu mạng chập chờn.
 - **Đơn thật luôn được ưu tiên làm trước đơn khách mẫu (`OrderQueue`):** Khi bạn bật **`▶ Tự động chạy khách mẫu`** để quán luôn đông vui, ngay khoảnh khắc có khán giả thật tặng quà, đơn hàng của khán giả thật sẽ **tự động nhảy lên đầu hàng đợi** trước toàn bộ khách mẫu và được ghi danh vào bảng **`👑 Khách Quen VIP`**.
 
 ---
@@ -164,7 +163,7 @@ Quán có **6 khay nguyên liệu inox âm quầy** kết hợp thành **8 món 
 
 ### Bước 3: Tắt Live & Giải phóng hoàn toàn Port 4011 khi nghỉ
 - **Cách 1 (Ngay trên Web):** Bấm nút màu đỏ **`🔌 Tắt Live & Giải phóng Port 4011`** ở góc trên cùng bên phải trang Admin.
-- **Cách 2 (Bằng file `.bat`):** Nhấp đúp vào file **`TAT-LIVE.bat`** (hoặc **`DUNG_QUAN_PHO_3D.bat`**) để đóng sạch tiến trình Node.js và giải phóng hoàn toàn cổng `4011` / `4012`.
+- **Cách 2 (Bằng file `.bat`):** Nhấp đúp vào file **`TAT-LIVE.bat`** (hoặc **`DUNG_QUAN_PHO_3D.bat`**) để đóng sạch tiến trình Node.js và giải phóng hoàn toàn cổng `4011`.
 
 ---
 
@@ -174,7 +173,7 @@ Ngoài trò chơi chủ lực **Phở Cô Ba 3D (`games/curry-shop-3d` — Port 
 
 | Thư mục | Tên Mô-đun / Trò Chơi | Cổng Web / Bridge | Mô tả chức năng |
 | :--- | :--- | :---: | :--- |
-| **[`games/curry-shop-3d`](games/curry-shop-3d)** | **🍜 Phở Cô Ba 3D (Quán Phở Đêm 3D v2.0)** | **`4011` / `4012`** | **Trò chơi chủ lực:** Quán phở đêm 3D Việt Nam, giọng AI Cô Ba 3 tầng, nối trực tiếp `@username` + TikFinity, hẹn giờ tắt live & 8 món phở. |
+| **[`games/curry-shop-3d`](games/curry-shop-3d)** | **🍜 Phở Cô Ba 3D (Quán Phở Đêm 3D v2.0)** | **`4011`** | **Trò chơi chủ lực:** Quán phở đêm 3D Việt Nam độc lập 100%, giọng AI Cô Ba 3 tầng, nối trực tiếp `@username`, hẹn giờ tắt live & 8 món phở. |
 | [`games/boon-live`](games/boon-live) | 🏮 Boon Live (Lễ Chùa Dâng Hương) | `8765` / `8766` | Không gian lễ chùa đỏ-vàng truyền thống, khách tặng quà thắp hương, trồng cây bồ đề, rung chuông cầu phúc. |
 | [`games/ganesha-live`](games/ganesha-live) | 🐘 Ganesha Live (Đền Thần Ganesha) | `8785` / `8786` | Đền thờ ngoài trời với 4 lớp nhân vật và hiệu ứng dâng hoa, đèn hoa đăng, pháo lễ hội. |
 | [`games/alms-live`](games/alms-live) | 🌅 Alms Live (Cúng Dường Buổi Sáng) | `8795` / `8796` | Khung cảnh bình minh thanh tịnh, hiển thị tên người xem dâng phẩm vật và lời chúc an lành. |
@@ -190,7 +189,7 @@ Ngoài trò chơi chủ lực **Phở Cô Ba 3D (`games/curry-shop-3d` — Port 
 ```text
 LIVE-PHO-TIKTOK/
 ├── BAT-LIVE.bat                     # [1-Click] Khởi chạy Phở Cô Ba 3D (Port 4011) & tự mở Admin Dashboard
-├── TAT-LIVE.bat                     # [1-Click] Tắt Server & giải phóng hoàn toàn Port 4011 / 4012
+├── TAT-LIVE.bat                     # [1-Click] Tắt Server & giải phóng hoàn toàn Port 4011
 ├── CHAY_QUAN_PHO_3D.bat             # Bí danh khởi chạy nhanh Quán Phở 3D
 ├── DUNG_QUAN_PHO_3D.bat             # Bí danh tắt nhanh Quán Phở 3D
 ├── settings.json                    # Lưu trữ tự động cài đặt kênh, biển hiệu 3D, giọng đọc & âm lượng
@@ -203,11 +202,9 @@ LIVE-PHO-TIKTOK/
 ├── games/
 │   ├── curry-shop-3d/               # [CORE] Phở Cô Ba 3D — Quán Phở Đêm Tương Tác TikTok LIVE
 │   │   ├── server.mjs               # Backend HTTP + SSE + Poll + Direct TikTok Connector + 3-Tier TTS
-│   │   ├── tikfinity-bridge.mjs     # Cầu nối WebSocket TikFinity (Port 4012) & GiftRouter 8 món
 │   │   ├── index.html               # Giao diện Admin Dashboard 2 cột & Khung Stage 9:16
 │   │   ├── style.css                # Giao diện Dark Glassmorphism đồng nhất chuẩn LIVE-TRANGNGUYEN
-│   │   ├── game.js                  # Lõi đồ họa Three.js r170, OrderQueue, Web Audio 90 BPM & SellerVoice
-│   │   ├── gift-map.json            # Cấu hình ánh xạ 8 món quà TikTok sang 8 món phở
+│   │   ├── game.js                  # Lõi đồ họa Three.js r186, OrderQueue, Web Audio 90 BPM & SellerVoice
 │   │   └── *.test.mjs               # Bộ 4 file Unit Test kiểm thử tự động (11 test cases)
 │   ├── boon-live/                   # Mini-game Lễ Chùa (Port 8765)
 │   ├── ganesha-live/                # Mini-game Đền Ganesha (Port 8785)
@@ -245,9 +242,8 @@ Designed specifically for vertical **`1080 × 1920` (`9:16`)** livestreams in **
 
 ## ✨ 2. Key Features & Technical Highlights
 
-1. **Dual TikTok LIVE Ingestion Pipeline ([`server.mjs`](games/curry-shop-3d/server.mjs) & [`tikfinity-bridge.mjs`](games/curry-shop-3d/tikfinity-bridge.mjs)):**
-   - **Direct `@username` Connection:** Built-in `tiktok-live-connector` lets streamers connect directly from the browser dashboard by entering their TikTok username—no third-party bridge required. Includes streak gift delta calculation, social event throttling, and exponential backoff auto-reconnect.
-   - **TikFinity WebSocket Bridge (`Port 4012`):** Simultaneously listens on `ws://127.0.0.1:21213/` with a 2-hour deduplication window and batch chunking (`<= 100` bowls) for users who prefer TikFinity Desktop.
+1. **100% Standalone Direct TikTok LIVE Pipeline ([`server.mjs`](games/curry-shop-3d/server.mjs)):**
+   - **Direct `@username` Connection:** Built-in `tiktok-live-connector` lets streamers connect directly from the browser dashboard by entering their TikTok username—100% independent with zero third-party bridge software required. Includes streak gift delta calculation, viewer avatar proxy, social event throttling, and exponential backoff auto-reconnect.
 2. **3-Tier Vietnamese AI Voice Engine (`/api/tts` & `createSellerVoice`):**
    - **Tier 1:** Local **VieNeu-TTS v3 Turbo (`ONNX INT8`)** binary `stdio` worker supporting 25 expressive Vietnamese AI voices on standard CPUs.
    - **Tier 2:** **Microsoft Edge Neural TTS (`msedge-tts`)** featuring **`vi-VN-HoaiMyNeural`** (Female — Cô Ba) and **`vi-VN-NamMinhNeural`** (Male — Shop Owner).
@@ -257,7 +253,7 @@ Designed specifically for vertical **`1080 × 1920` (`9:16`)** livestreams in **
    - **Smart Auto-Ducking & Voice Boost:** Automatically lowers background music to `5%` and kitchen SFX to `14%` while boosting voice volume by `1.55×` whenever Cô Ba speaks.
    - **Single-Speaker Arbitration (`stageSpeakers`):** Prevents double-audio echo by ensuring only the active LIVE Studio Stage (`/?view=stage`) outputs audio, automatically muting the Admin preview monitor when the stage opens.
 4. **Unified 2-Column Admin Dashboard (`http://localhost:4011`):**
-   - Live 3D signboard customization (`CanvasTexture` updates instantly without page reload), 9 one-click simulation buttons, a 3-channel independent volume mixer, an auto-shutdown countdown timer (`+15m` to `+120m`), and a 1-click **`🔌 Tắt Live & Giải phóng Port 4011`** button that cleanly terminates all processes and frees ports `4011` and `4012`.
+   - Live 3D signboard customization (`CanvasTexture` updates instantly without page reload), 9 one-click simulation buttons, a 3-channel independent volume mixer, an auto-shutdown countdown timer (`+15m` to `+120m`), and a 1-click **`🔌 Tắt Live & Giải phóng Port 4011`** button that cleanly terminates all processes and frees port `4011`.
 
 ---
 
@@ -283,7 +279,7 @@ Designed specifically for vertical **`1080 × 1920` (`9:16`)** livestreams in **
 1. **Prerequisites:** Install **Node.js 20+ or 22+ LTS** ([https://nodejs.org](https://nodejs.org)) on Windows 10/11 (or macOS/Linux).
 2. **1-Click Launch:**
    - Double-click **`BAT-LIVE.bat`** (or **`CHAY_QUAN_PHO_3D.bat`**) at the repository root.
-   - Dependencies install automatically on first run, the server starts on **Port `4011`** (with TikFinity Bridge on **Port `4012`**), and the Admin Dashboard opens at **`http://localhost:4011`**.
+   - Dependencies install automatically on first run, the standalone server starts on **Port `4011`**, and the Admin Dashboard opens at **`http://localhost:4011`**.
 3. **Add to TikTok LIVE Studio (`1080 × 1920`):**
    - Click **`📋 Sao chép link`** in Card 1 to copy:
      ```text
@@ -294,7 +290,7 @@ Designed specifically for vertical **`1080 × 1920` (`9:16`)** livestreams in **
 4. **Go LIVE & Connect:**
    - Start your broadcast in TikTok LIVE Studio, then enter your TikTok `@username` in Card 1 of `http://localhost:4011` and click **`Kết nối`**.
 5. **1-Click Clean Shutdown:**
-   - Click **`🔌 Tắt Live & Giải phóng Port 4011`** in the web dashboard or double-click **`TAT-LIVE.bat`** to stop the server and release ports `4011` and `4012`.
+   - Click **`🔌 Tắt Live & Giải phóng Port 4011`** in the web dashboard or double-click **`TAT-LIVE.bat`** to stop the server and release port `4011`.
 
 ---
 
@@ -310,7 +306,7 @@ Designed specifically for vertical **`1080 × 1920` (`9:16`)** livestreams in **
 | `/api/tts` & `/api/tts/voice` | `GET / POST` | 3-Tier Vietnamese AI Text-to-Speech synthesis & voice selector |
 | `/api/audio` & `/api/cai-dat` | `GET / POST` | Real-time 3-channel audio mixer, script toggles, and 3D signboard persistence (`settings.json`) |
 | `/api/test/emit` | `POST` | Emit simulated gifts, joins, comments, likes, and follows across all connected stage views |
-| `/api/server/shutdown` | `POST` | Gracefully closes all SSE clients, bridges, and child workers, releasing ports `4011` & `4012` |
+| `/api/server/shutdown` | `POST` | Gracefully closes all SSE clients and child workers, releasing port `4011` |
 
 ---
 

@@ -1,1 +1,13 @@
-{"private":true,"type":"module","scripts":{"test":"node --test game.test.mjs"},"dependencies":{"msedge-tts":"^2.1.0","tiktok-live-connector":"^2.5.0"}}
+{
+  "name": "pho-co-ba-3d",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test game.test.mjs community-license.test.mjs"
+  },
+  "dependencies": {
+    "msedge-tts": "^2.1.0",
+    "tiktok-live-connector": "^2.5.0"
+  }
+}

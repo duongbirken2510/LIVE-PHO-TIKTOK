@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kích Hoạt Miễn Phí Vĩnh Viễn (0đ) · Quán Phở Đêm Cô Ba 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 10%, rgba(245, 158, 11, 0.14), transparent 45%),
+                radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.12), transparent 45%),
+                #090d16;
+    color: #f1f5f9;
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  }
+  .wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    width: 100%;
+    max-width: 540px;
+    border-radius: 24px;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    background: rgba(15, 23, 42, 0.96);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+  .header {
+    border-bottom: 1px solid #1e293b;
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.95), rgba(16, 185, 129, 0.15));
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    background: linear-gradient(135deg, #b45309, #78350f);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(217, 119, 6, 0.25);
+  }
+  .brand-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-name {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #fde68a;
+  }
+  .badge-free {
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: rgba(16, 185, 129, 0.15);
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #6ee7b7;
+  }
+  .brand-sub {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .body {
+    padding: 26px;
+  }
+  .loading {
+    padding: 40px 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.35;
+    color: #fef3c7;
+  }
+  .desc {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #cbd5e1;
+  }
+  .desc strong {
+    color: #6ee7b7;
+  }
+  .prefill-banner {
+    margin-top: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.12);
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #a7f3d0;
+  }
+  .field {
+    margin-top: 16px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fde68a;
+    margin-bottom: 6px;
+  }
+  .field label.opt {
+    color: #cbd5e1;
+    font-weight: 700;
+  }
+  .req { color: #fb7185; }
+  .opt-note { color: #64748b; font-weight: 400; }
+  .input {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    background: #020617;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    font-family: inherit;
+  }
+  .input.secondary {
+    border-color: #1e293b;
+    background: rgba(2, 6, 23, 0.8);
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .input:focus {
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
+  }
+  .error-box {
+    margin-top: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    background: rgba(244, 63, 94, 0.15);
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #fecdd3;
+  }
+  .btn-primary {
+    margin-top: 18px;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #fbbf24, #fcd34d, #facc15);
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 900;
+    color: #020617;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 10px 26px rgba(245, 158, 11, 0.25);
+    transition: filter 0.15s, transform 0.1s;
+    font-family: inherit;
+  }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+  .meta-row {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: #64748b;
+  }
+  .success-card {
+    border-radius: 16px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: rgba(16, 185, 129, 0.14);
+    padding: 16px;
+  }
+  .success-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: #6ee7b7;
+    line-height: 1.4;
+  }
+  .pills {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .pill-code {
+    border-radius: 8px;
+    background: rgba(2, 6, 23, 0.85);
+    border: 1px solid #334155;
+    padding: 4px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: #fcd34d;
+  }
+  .pill-forever {
+    border-radius: 8px;
+    background: rgba(6, 78, 59, 0.8);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 4px 10px;
+    font-weight: 700;
+    color: #a7f3d0;
+  }
+  .zalo-card {
+    margin-top: 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: linear-gradient(135deg, rgba(12, 74, 110, 0.55), rgba(2, 6, 23, 0.95), rgba(30, 27, 75, 0.5));
+    padding: 18px;
+  }
+  .zalo-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .zalo-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(14, 165, 233, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+  .zalo-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 900;
+    color: #bae6fd;
+  }
+  .zalo-head p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+  .zalo-actions {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn-zalo {
+    flex: 1 1 210px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 12px;
+    background: #0ea5e9;
+    padding: 11px 16px;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #020617;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25);
+    transition: background 0.15s;
+  }
+  .btn-zalo:hover { background: #38bdf8; }
+  .btn-copy {
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: #0f172a;
+    padding: 11px 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #bae6fd;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .btn-copy:hover { background: #1e293b; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="header">
+      <div class="brand-icon" aria-hidden="true">🍜</div>
+      <div>
+        <div class="brand-top">
+          <span class="brand-name">QUÁN PHỞ ĐÊM CÔ BA 3D</span>
+          <span class="badge-free">🎁 FREE 0Đ VĨNH VIỄN</span>
+        </div>
+        <p class="brand-sub">Bản Cộng Đồng Chính Thức • Duong Birken • Không cần OTP</p>
+      </div>
+    </div>
+
+    <div class="body">
+      <div id="view-loading" class="loading">⏳ Đang kiểm tra trạng thái bản quyền thiết bị...</div>
+
+      <!-- BƯỚC A: NHẬP SĐT ZALO DUY NHẤT (KHÔNG OTP, KHÔNG QR) -->
+      <form id="view-form" hidden>
+        <h1>🎁 Kích Hoạt Bản Cộng Đồng Miễn Phí Vĩnh Viễn (0đ)</h1>
+        <p class="desc">
+          Nhập Số điện thoại Zalo (10 số) để hệ thống tự động cấp
+          <strong>Mã Kích Hoạt Miễn Phí Trọn Đời</strong> theo thiết bị (0đ vĩnh viễn, không giới hạn giờ mở phòng).
+        </p>
+
+        <div id="prefill-banner" class="prefill-banner" hidden>
+          ✨ Đã tự động điền sẵn SĐT Zalo từ ứng dụng Birken trên máy này — bấm nút bên dưới để kích hoạt 1 chạm!
+        </div>
+
+        <div class="field">
+          <label for="zalo-phone">Số điện thoại Zalo <span class="req">(*)</span></label>
+          <input id="zalo-phone" class="input" type="tel" inputmode="numeric" required autofocus placeholder="Ví dụ: 0912345xxx (10 số di động VN)">
+        </div>
+
+        <div class="field">
+          <label for="tiktok-handle" class="opt">@username kênh TikTok <span class="opt-note">(tùy chọn, không bắt buộc)</span></label>
+          <input id="tiktok-handle" class="input secondary" type="text" placeholder="Ví dụ: @duongbirken">
+        </div>
+
+        <div id="error-box" class="error-box" hidden></div>
+
+        <button id="btn-submit" class="btn-primary" type="submit">
+          🚀 Cấp Mã &amp; Kích Hoạt Miễn Phí Ngay (0đ)
+        </button>
+
+        <div class="meta-row">
+          <span id="lbl-hwid">🔒 Bảo mật thiết bị: Đang nhận diện...</span>
+          <span>✅ Nhập 1 lần duy nhất • Giữ nguyên khi update</span>
+        </div>
+      </form>
+
+      <!-- BƯỚC B: CHÚC MỪNG + NÚT THAM GIA NHÓM ZALO CỘNG ĐỒNG (KHÔNG DÙNG QR) -->
+      <div id="view-success" hidden>
+        <div class="success-card">
+          <div id="lbl-success-title" class="success-title">
+            ✅ Đã cấp Bản Quyền Cộng Đồng Vĩnh Viễn (0đ)
+          </div>
+          <div class="pills">
+            <span id="lbl-license-code" class="pill-code">Mã: FREE-PHOCOB</span>
+            <span class="pill-forever">♾️ Không giới hạn thời gian</span>
+          </div>
+        </div>
+
+        <div class="zalo-card">
+          <div class="zalo-head">
+            <div class="zalo-ico" aria-hidden="true">💬</div>
+            <div>
+              <h2>Tham Gia Nhóm Zalo Cộng Đồng Chủ Kênh</h2>
+              <p>
+                Nhận thông báo <strong style="color:#fff">Game TikTok LIVE Free mới</strong>, gói giọng đọc AI miễn phí
+                và hỗ trợ cài đặt TikTok LIVE Studio / OBS 1-1 cùng cộng đồng chủ kênh.
+              </p>
+            </div>
+          </div>
+          <div class="zalo-actions">
+            <a id="link-zalo-group" href="https://zalo.me/g/gtzkglgazbwa8omcl1xw" target="_blank" rel="noopener noreferrer" class="btn-zalo">
+              💬 Mở Nhóm Zalo Cộng Đồng ↗
+            </a>
+            <button id="btn-copy-zalo" type="button" class="btn-copy">📋 Copy link nhóm</button>
+          </div>
+        </div>
+
+        <a href="/" class="btn-primary">
+          🎬 Vào Bàn Điều Khiển Livestream Ngay →
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DEFAULT_ZALO_URL = 'https://zalo.me/g/gtzkglgazbwa8omcl1xw';
+  var zaloUrl = DEFAULT_ZALO_URL;
+
+  var viewLoading = document.getElementById('view-loading');
+  var viewForm = document.getElementById('view-form');
+  var viewSuccess = document.getElementById('view-success');
+  var prefillBanner = document.getElementById('prefill-banner');
+  var inputPhone = document.getElementById('zalo-phone');
+  var inputTiktok = document.getElementById('tiktok-handle');
+  var errorBox = document.getElementById('error-box');
+  var btnSubmit = document.getElementById('btn-submit');
+  var lblHwid = document.getElementById('lbl-hwid');
+  var lblSuccessTitle = document.getElementById('lbl-success-title');
+  var lblLicenseCode = document.getElementById('lbl-license-code');
+  var linkZaloGroup = document.getElementById('link-zalo-group');
+  var btnCopyZalo = document.getElementById('btn-copy-zalo');
+
+  function showError(msg) {
+    if (!msg) {
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+      return;
+    }
+    errorBox.textContent = '⚠️ ' + msg;
+    errorBox.hidden = false;
+  }
+
+  function showSuccess(license) {
+    viewLoading.hidden = true;
+    viewForm.hidden = true;
+    viewSuccess.hidden = false;
+    lblSuccessTitle.textContent = '✅ Đã cấp Bản Quyền Cộng Đồng Vĩnh Viễn (0đ) cho SĐT ' + (license.phone || '');
+    lblLicenseCode.textContent = 'Mã: ' + (license.licenseCode || '');
+    linkZaloGroup.href = zaloUrl;
+  }
+
+  function showForm() {
+    viewLoading.hidden = true;
+    viewSuccess.hidden = true;
+    viewForm.hidden = false;
+  }
+
+  inputPhone.addEventListener('input', function () {
+    showError('');
+  });
+
+  fetch('/api/community/status')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (data && data.hwid) {
+        lblHwid.textContent = '🔒 Bảo mật thiết bị: ' + data.hwid;
+      }
+      if (data && data.zaloGroupUrl) {
+        zaloUrl = data.zaloGroupUrl;
+        linkZaloGroup.href = zaloUrl;
+      }
+      if (data && data.activated && data.license) {
+        showSuccess(data.license);
+      } else {
+        if (data && data.prefill && data.prefill.phone) {
+          inputPhone.value = data.prefill.phone;
+          if (data.prefill.tiktok) inputTiktok.value = data.prefill.tiktok;
+          prefillBanner.hidden = false;
+        }
+        showForm();
+      }
+    })
+    .catch(function () {
+      showForm();
+    });
+
+  viewForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    showError('');
+    var digits = String(inputPhone.value || '').replace(/[^0-9]/g, '').trim();
+    if (!digits) {
+      showError('Vui lòng nhập Số điện thoại Zalo (10 chữ số) để kích hoạt miễn phí.');
+      return;
+    }
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = '⏳ Đang cấp mã bản quyền vĩnh viễn...';
+
+    fetch('/api/community/activate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone: digits,
+        tiktok: String(inputTiktok.value || '').trim(),
+      }),
+    })
+      .then(function (resp) {
+        return resp.json().catch(function () { return null; }).then(function (data) {
+          return { ok: resp.ok, data: data };
+        });
+      })
+      .then(function (res) {
+        if (!res.ok || !res.data || !res.data.ok || !res.data.license) {
+          showError(
+            (res.data && res.data.error) ||
+              'Số điện thoại Zalo chưa hợp lệ. Vui lòng nhập đúng 10 số di động Việt Nam (đầu 03/05/07/08/09).'
+          );
+          return;
+        }
+        if (res.data.zaloGroupUrl) zaloUrl = res.data.zaloGroupUrl;
+        showSuccess(res.data.license);
+      })
+      .catch(function () {
+        showError('Không kết nối được server cục bộ. Vui lòng thử bấm lại sau 1 giây.');
+      })
+      .finally(function () {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = '🚀 Cấp Mã & Kích Hoạt Miễn Phí Ngay (0đ)';
+      });
+  });
+
+  btnCopyZalo.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(zaloUrl).then(function () {
+        btnCopyZalo.textContent = '✅ Đã copy link!';
+        setTimeout(function () { btnCopyZalo.textContent = '📋 Copy link nhóm'; }, 2400);
+      }).catch(function () {});
+    }
+  });
+})();
+</script>
+</body>
+</html>
